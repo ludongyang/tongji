@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍷 酒蒙子协会 - 2026饮酒统计</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #8B0000;
+            --primary-light: #B22222;
+            --secondary-color: #2E8B57;
+            --accent-gold: #FFD700;
+            --accent-silver: #C0C0C0;
+            --accent-bronze: #CD7F32;
+            --light-bg: #f9f9f9;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-light: #888888;
+            --border-color: #e0e0e0;
+            --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 6px 20px rgba(0, 0, 0, 0.12);
+            --shadow-heavy: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-heavy);
+            overflow: hidden;
+        }
+        
+        /* 头部样式 */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 30px 40px;
+            position: relative;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 2.8rem;
+            color: var(--accent-gold);
+        }
+        
+        .logo-text h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .logo-text .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+        
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+        }
+        
+        .date-selector label {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .date-selector input {
+            padding: 10px 15px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            background-color: white;
+            color: var(--text-primary);
+            width: 180px;
+            font-weight: 500;
+        }
+        
+        .header-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .conversion-info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            padding: 15px 20px;
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .conversion-info h4 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .conversion-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .conversion-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .conversion-equivalent {
+            color: var(--accent-gold);
+            font-weight: 700;
+        }
+        
+        .members-list {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-md);
+            padding: 15px 20px;
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .members-list h4 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .members-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .member-tag {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: #4A90E2;
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: #F5A623;
+            color: white;
+        }
+        
+        .btn-info {
+            background-color: #50E3C2;
+            color: white;
+        }
+        
+        .btn-purple {
+            background-color: #9B59B6;
+            color: white;
+        }
+        
+        /* 主体内容样式 */
+        main {
+            padding: 30px 40px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .tab {
+            padding: 16px 30px;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tab:hover {
+            color: var(--primary-color);
+        }
+        
+        .tab.active {
+            color: var(--primary-color);
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 40px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-color);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            padding: 18px 15px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color);
+            position: sticky;
+            top: 0;
+        }
+        
+        .wine-header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        td {
+            padding: 16px 15px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        tr:hover td {
+            background-color: #f9f9f9;
+        }
+        
+        .member-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            background-color: #fafafa;
+            text-align: left;
+            padding-left: 20px;
+        }
+        
+        .input-cell {
+            padding: 5px;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            font-size: 1rem;
+            transition: var(--transition);
+            background-color: white;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+        
+        input[type="number"]:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.1);
+            outline: none;
+        }
+        
+        .unit-display {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 5px;
+            font-weight: 400;
+        }
+        
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+        
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 25px;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+        
+        .stat-card:hover {
+            box-shadow: var(--shadow-medium);
+            transform: translateY(-3px);
+        }
+        
+        .stat-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.2rem;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #f5f5f5;
+            align-items: center;
+        }
+        
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+        
+        .rank-number {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        .rank-1 {
+            background-color: var(--accent-gold);
+            color: #333;
+        }
+        
+        .rank-2 {
+            background-color: var(--accent-silver);
+            color: #333;
+        }
+        
+        .rank-3 {
+            background-color: var(--accent-bronze);
+            color: white;
+        }
+        
+        .rank-other {
+            background-color: #f0f0f0;
+            color: var(--text-secondary);
+        }
+        
+        .member-details {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        
+        .member-name-rank {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        .member-wine-details {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        
+        .wine-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .wine-baijiu {
+            background-color: rgba(255, 215, 0, 0.1);
+            color: #B8860B;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+        
+        .wine-beer {
+            background-color: rgba(70, 130, 180, 0.1);
+            color: #4682B4;
+            border: 1px solid rgba(70, 130, 180, 0.2);
+        }
+        
+        .wine-red {
+            background-color: rgba(139, 0, 0, 0.1);
+            color: #8B0000;
+            border: 1px solid rgba(139, 0, 0, 0.2);
+        }
+        
+        .total-count {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+        
+        .equivalent-count {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 3px;
+            font-weight: 400;
+        }
+        
+        .chart-container {
+            margin-top: 40px;
+            height: 320px;
+            background-color: white;
+            border-radius: var(--radius-md);
+            padding: 25px;
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-color);
+        }
+        
+        .selector-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            background-color: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-color);
+        }
+        
+        .selector-container label {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+        
+        .selector-container select {
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            background-color: white;
+            color: var(--text-primary);
+            min-width: 160px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .selector-container select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        
+        .save-status {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-medium);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.4s, transform 0.4s;
+            transform: translateY(20px);
+        }
+        
+        .save-status.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .save-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .save-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            background-color: #fafafa;
+        }
+        
+        footer p {
+            margin-bottom: 8px;
+        }
+        
+        #dataStats {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 50px 30px;
+            color: var(--text-light);
+        }
+        
+        .empty-state i {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: #e0e0e0;
+        }
+        
+        .empty-state p {
+            font-size: 1.1rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .date-selector {
+                width: 100%;
+            }
+            
+            .date-selector input {
+                flex: 1;
+            }
+            
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                border-radius: var(--radius-md);
+            }
+            
+            header {
+                padding: 25px 20px;
+            }
+            
+            main {
+                padding: 25px 20px;
+            }
+            
+            .logo-text h1 {
+                font-size: 2rem;
+            }
+            
+            .logo-icon {
+                font-size: 2.4rem;
+            }
+            
+            .tab {
+                padding: 12px 20px;
+                font-size: 1rem;
+                flex: 1;
+                justify-content: center;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .header-info {
+                flex-direction: column;
+            }
+            
+            .conversion-info, .members-list {
+                min-width: 100%;
+            }
+            
+            .stat-card {
+                padding: 20px;
+            }
+            
+            .chart-container {
+                height: 280px;
+                padding: 20px;
+            }
+            
+            .selector-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .selector-container select {
+                width: 100%;
+            }
+        }
+        
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-glass-cheers"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>酒蒙子协会</h1>
+                        <div class="subtitle">2026年度饮酒统计 · 单位换算版</div>
+                    </div>
+                </div>
+                
+                <div class="date-selector">
+                    <label for="datePicker"><i class="far fa-calendar-alt"></i> 选择日期：</label>
+                    <input type="date" id="datePicker" min="2026-01-01" max="2026-12-31">
+                </div>
+            </div>
+            
+            <div class="header-info">
+                <div class="conversion-info">
+                    <h4><i class="fas fa-exchange-alt"></i> 单位换算标准</h4>
+                    <div class="conversion-items">
+                        <div class="conversion-item">
+                            <span>1杯白酒 = <span class="conversion-equivalent">3瓶啤酒</span></span>
+                        </div>
+                        <div class="conversion-item">
+                            <span>1瓶红酒 = <span class="conversion-equivalent">6瓶啤酒</span></span>
+                        </div>
+                        <div class="conversion-item">
+                            <span>所有统计按<span class="conversion-equivalent">啤酒</span>计算</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="members-list">
+                    <h4><i class="fas fa-users"></i> 协会成员</h4>
+                    <div class="members-tags">
+                        <div class="member-tag">王丹</div>
+                        <div class="member-tag">鲁东阳</div>
+                        <div class="member-tag">徐婷婷</div>
+                        <div class="member-tag">马铭</div>
+                        <div class="member-tag">王雪莹</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-primary" id="saveBtn">
+                    <i class="fas fa-save"></i> 保存数据
+                </button>
+                <button class="btn btn-secondary" id="exportBtn">
+                    <i class="fas fa-file-excel"></i> 导出当日
+                </button>
+                <button class="btn btn-purple" id="exportCurrentMonthBtn">
+                    <i class="fas fa-file-export"></i> 导出当月
+                </button>
+                <button class="btn btn-warning" id="clearBtn">
+                    <i class="fas fa-broom"></i> 清空今日
+                </button>
+                <button class="btn btn-info" id="exportAllBtn">
+                    <i class="fas fa-download"></i> 导出全年
+                </button>
+            </div>
+        </header>
+        
+        <main>
+            <div class="tabs">
+                <button class="tab active" data-tab="daily">
+                    <i class="fas fa-calendar-day"></i> 每日记录
+                </button>
+                <button class="tab" data-tab="monthly">
+                    <i class="fas fa-chart-bar"></i> 月排名
+                </button>
+                <button class="tab" data-tab="yearly">
+                    <i class="fas fa-trophy"></i> 年排名
+                </button>
+            </div>
+            
+            <!-- 每日记录标签页 -->
+            <div id="daily-tab" class="tab-content active">
+                <div class="table-container">
+                    <table id="drinkTable">
+                        <thead>
+                            <tr>
+                                <th>成员</th>
+                                <th class="wine-header">
+                                    <div>白酒 (杯)</div>
+                                    <div class="unit-display">1杯 = 3瓶啤酒</div>
+                                </th>
+                                <th class="wine-header">
+                                    <div>啤酒 (瓶)</div>
+                                    <div class="unit-display">基准单位</div>
+                                </th>
+                                <th class="wine-header">
+                                    <div>红酒 (瓶)</div>
+                                    <div class="unit-display">1瓶 = 6瓶啤酒</div>
+                                </th>
+                                <th>
+                                    <div>小计</div>
+                                    <div class="unit-display">啤酒 (瓶)</div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- 表格内容将通过JavaScript动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="stats-section">
+                    <div class="stat-card">
+                        <h3><i class="fas fa-chart-pie"></i> 今日饮酒统计</h3>
+                        <div id="dailySummary">
+                            <!-- 今日统计将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <h3><i class="fas fa-trophy"></i> 今日个人排名</h3>
+                        <div id="personalRanking">
+                            <!-- 个人排名将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 月排名标签页 -->
+            <div id="monthly-tab" class="tab-content">
+                <div class="selector-container">
+                    <label for="monthSelect"><i class="far fa-calendar"></i> 选择月份：</label>
+                    <select id="monthSelect">
+                        <option value="01">2026年1月</option>
+                        <option value="02">2026年2月</option>
+                        <option value="03">2026年3月</option>
+                        <option value="04">2026年4月</option>
+                        <option value="05">2026年5月</option>
+                        <option value="06">2026年6月</option>
+                        <option value="07">2026年7月</option>
+                        <option value="08">2026年8月</option>
+                        <option value="09">2026年9月</option>
+                        <option value="10">2026年10月</option>
+                        <option value="11">2026年11月</option>
+                        <option value="12">2026年12月</option>
+                    </select>
+                    <button class="btn btn-secondary" id="exportMonthBtn">
+                        <i class="fas fa-file-excel"></i> 导出本月数据
+                    </button>
+                </div>
+                
+                <div class="stat-card">
+                    <h3><i class="fas fa-trophy"></i> 月度饮酒排名</h3>
+                    <div id="monthlyRanking">
+                        <!-- 月度排名将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- 年排名标签页 -->
+            <div id="yearly-tab" class="tab-content">
+                <div class="selector-container">
+                    <label for="yearSelect"><i class="fas fa-calendar-alt"></i> 年度：</label>
+                    <select id="yearSelect">
+                        <option value="2026">2026年</option>
+                    </select>
+                    <button class="btn btn-secondary" id="exportYearBtn">
+                        <i class="fas fa-file-excel"></i> 导出全年数据
+                    </button>
+                </div>
+                
+                <div class="stat-card">
+                    <h3><i class="fas fa-crown"></i> 年度饮酒排名</h3>
+                    <div id="yearlyRanking">
+                        <!-- 年度排名将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="yearlyChart"></canvas>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>酒蒙子协会 &copy; 2026 | 数据保存在浏览器本地，请勿清除浏览器数据</p>
+            <p>当前数据统计：<span id="dataStats">0天记录，0瓶啤酒</span></p>
+        </footer>
+    </div>
+    
+    <div id="saveStatus" class="save-status"></div>
+
+    <script>
+        // 协会成员列表
+        const members = ['王丹', '鲁东阳', '徐婷婷', '马铭', '王雪莹'];
+        
+        // 酒类列表（包含换算比例）
+        const wineTypes = [
+            { id: 'baijiu', name: '白酒', unit: '杯', conversionRate: 3, className: 'wine-baijiu' },
+            { id: 'beer', name: '啤酒', unit: '瓶', conversionRate: 1, className: 'wine-beer' },
+            { id: 'red', name: '红酒', unit: '瓶', conversionRate: 6, className: 'wine-red' }
+        ];
+        
+        // 月份列表
+        const months = [
+            { id: '01', name: '1月' },
+            { id: '02', name: '2月' },
+            { id: '03', name: '3月' },
+            { id: '04', name: '4月' },
+            { id: '05', name: '5月' },
+            { id: '06', name: '6月' },
+            { id: '07', name: '7月' },
+            { id: '08', name: '8月' },
+            { id: '09', name: '9月' },
+            { id: '10', name: '10月' },
+            { id: '11', name: '11月' },
+            { id: '12', name: '12月' }
+        ];
+        
+        // 存储所有数据
+        let drinkData = {};
+        
+        // DOM元素
+        const datePicker = document.getElementById('datePicker');
+        const tableBody = document.getElementById('tableBody');
+        const saveBtn = document.getElementById('saveBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const exportCurrentMonthBtn = document.getElementById('exportCurrentMonthBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const exportAllBtn = document.getElementById('exportAllBtn');
+        const saveStatus = document.getElementById('saveStatus');
+        const monthSelect = document.getElementById('monthSelect');
+        const yearSelect = document.getElementById('yearSelect');
+        const exportMonthBtn = document.getElementById('exportMonthBtn');
+        const exportYearBtn = document.getElementById('exportYearBtn');
+        const dataStats = document.getElementById('dataStats');
+        
+        // 图表实例
+        let monthlyChart = null;
+        let yearlyChart = null;
+        
+        // 设置默认日期为今天（如果今天在2026年内）
+        const today = new Date();
+        const defaultDate = today.getFullYear() === 2026 ? 
+            today.toISOString().split('T')[0] : '2026-01-01';
+        
+        datePicker.value = defaultDate;
+        
+        // 从本地存储加载数据
+        function loadData() {
+            const savedData = localStorage.getItem('jiuemengziData');
+            if (savedData) {
+                try {
+                    drinkData = JSON.parse(savedData);
+                    updateDataStats();
+                } catch (e) {
+                    console.error('解析保存的数据时出错:', e);
+                    drinkData = {};
+                }
+            }
+        }
+        
+        // 计算啤酒
+        function calculateBeer(baijiu, beer, red) {
+            return (baijiu * 3) + (beer * 1) + (red * 6);
+        }
+        
+        // 更新数据统计
+        function updateDataStats() {
+            const daysCount = Object.keys(drinkData).length;
+            let totalBeer = 0;
+            
+            // 计算总啤酒
+            Object.values(drinkData).forEach(dateData => {
+                Object.values(dateData).forEach(memberData => {
+                    totalBeer += calculateBeer(
+                        parseFloat(memberData.baijiu) || 0,
+                        parseFloat(memberData.beer) || 0,
+                        parseFloat(memberData.red) || 0
+                    );
+                });
+            });
+            
+            dataStats.textContent = `${daysCount}天记录，${totalBeer.toFixed(1)}瓶啤酒`;
+        }
+        
+        // 保存数据到本地存储
+        function saveData() {
+            try {
+                localStorage.setItem('jiuemengziData', JSON.stringify(drinkData));
+                updateDataStats();
+                showSaveStatus('数据保存成功！', 'success');
+            } catch (e) {
+                console.error('保存数据时出错:', e);
+                showSaveStatus('保存数据时出错！', 'error');
+            }
+        }
+        
+        // 显示保存状态
+        function showSaveStatus(message, type) {
+            saveStatus.textContent = message;
+            saveStatus.className = 'save-status';
+            saveStatus.classList.add(type === 'success' ? 'save-success' : 'save-error');
+            saveStatus.classList.add('show');
+            
+            // 3秒后隐藏状态
+            setTimeout(() => {
+                saveStatus.classList.remove('show');
+                setTimeout(() => {
+                    saveStatus.className = 'save-status';
+                }, 500);
+            }, 3000);
+        }
+        
+        // 获取当前日期的数据
+        function getCurrentDateData() {
+            const date = datePicker.value;
+            if (!drinkData[date]) {
+                // 如果该日期没有数据，初始化
+                drinkData[date] = {};
+                members.forEach(member => {
+                    drinkData[date][member] = {
+                        baijiu: 0,
+                        beer: 0,
+                        red: 0
+                    };
+                });
+            }
+            return drinkData[date];
+        }
+        
+        // 更新表格
+        function updateTable() {
+            const dateData = getCurrentDateData();
+            
+            // 清空表格
+            tableBody.innerHTML = '';
+            
+            // 填充表格数据
+            members.forEach(member => {
+                const row = document.createElement('tr');
+                
+                // 成员姓名单元格
+                const nameCell = document.createElement('td');
+                nameCell.className = 'member-name';
+                nameCell.textContent = member;
+                row.appendChild(nameCell);
+                
+                let memberTotal = 0;
+                
+                // 每种酒类的输入单元格
+                wineTypes.forEach(wine => {
+                    const inputCell = document.createElement('td');
+                    inputCell.className = 'input-cell';
+                    
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.min = '0';
+                    input.step = '0.5';
+                    input.value = dateData[member][wine.id];
+                    input.dataset.member = member;
+                    input.dataset.wine = wine.id;
+                    input.placeholder = '0.0';
+                    
+                    // 输入事件监听
+                    input.addEventListener('input', function() {
+                        const value = parseFloat(this.value) || 0;
+                        dateData[member][wine.id] = value;
+                        memberTotal = calculateMemberTotal(dateData[member]);
+                        updateMemberTotal(row, memberTotal);
+                        updateSummaries();
+                        // 自动保存
+                        setTimeout(saveData, 500);
+                    });
+                    
+                    inputCell.appendChild(input);
+                    row.appendChild(inputCell);
+                });
+                
+                // 计算成员总量（啤酒）
+                const baijiu = parseFloat(dateData[member].baijiu) || 0;
+                const beer = parseFloat(dateData[member].beer) || 0;
+                const red = parseFloat(dateData[member].red) || 0;
+                memberTotal = calculateBeer(baijiu, beer, red);
+                
+                // 小计单元格
+                const totalCell = document.createElement('td');
+                totalCell.className = 'member-total';
+                totalCell.innerHTML = `
+                    <div class="total-count">${memberTotal.toFixed(1)} 瓶</div>
+                    <div class="equivalent-count">(${baijiu.toFixed(1)}杯白 + ${beer.toFixed(1)}瓶啤 + ${red.toFixed(1)}瓶红)</div>
+                `;
+                totalCell.dataset.member = member;
+                row.appendChild(totalCell);
+                
+                tableBody.appendChild(row);
+            });
+            
+            // 更新统计信息
+            updateSummaries();
+        }
+        
+        // 计算成员总量（啤酒）
+        function calculateMemberTotal(memberData) {
+            const baijiu = parseFloat(memberData.baijiu) || 0;
+            const beer = parseFloat(memberData.beer) || 0;
+            const red = parseFloat(memberData.red) || 0;
+            return calculateBeer(baijiu, beer, red);
+        }
+        
+        // 更新成员总量显示
+        function updateMemberTotal(row, total) {
+            const totalCell = row.querySelector('.member-total');
+            if (totalCell) {
+                const baijiu = parseFloat(row.querySelector('input[data-wine="baijiu"]').value) || 0;
+                const beer = parseFloat(row.querySelector('input[data-wine="beer"]').value) || 0;
+                const red = parseFloat(row.querySelector('input[data-wine="red"]').value) || 0;
+                
+                totalCell.innerHTML = `
+                    <div class="total-count">${total.toFixed(1)} 瓶</div>
+                    <div class="equivalent-count">(${baijiu.toFixed(1)}杯白 + ${beer.toFixed(1)}瓶啤 + ${red.toFixed(1)}瓶红)</div>
+                `;
+            }
+        }
+        
+        // 更新统计信息
+        function updateSummaries() {
+            const dateData = getCurrentDateData();
+            
+            // 计算总量
+            let totalBaijiu = 0, totalBeer = 0, totalRed = 0, grandTotal = 0;
+            const memberTotals = [];
+            
+            members.forEach(member => {
+                const memberData = dateData[member];
+                const baijiu = parseFloat(memberData.baijiu) || 0;
+                const beer = parseFloat(memberData.beer) || 0;
+                const red = parseFloat(memberData.red) || 0;
+                const total = calculateBeer(baijiu, beer, red);
+                
+                totalBaijiu += baijiu;
+                totalBeer += beer;
+                totalRed += red;
+                grandTotal += total;
+                
+                memberTotals.push({
+                    name: member,
+                    total: total,
+                    baijiu: baijiu,
+                    beer: beer,
+                    red: red,
+                    beerTotal: total
+                });
+            });
+            
+            // 计算啤酒
+            const baijiuBeer = totalBaijiu * 3;
+            const beerBeer = totalBeer * 1;
+            const redBeer = totalRed * 6;
+            
+            // 更新今日饮酒统计
+            const dailySummary = document.getElementById('dailySummary');
+            dailySummary.innerHTML = `
+                <div class="stat-item">
+                    <span>白酒总量</span>
+                    <span>${totalBaijiu.toFixed(1)} 杯<br><span class="equivalent-count">${baijiuBeer.toFixed(1)}瓶啤酒</span></span>
+                </div>
+                <div class="stat-item">
+                    <span>啤酒总量</span>
+                    <span>${totalBeer.toFixed(1)} 瓶<br><span class="equivalent-count">${beerBeer.toFixed(1)}瓶啤酒</span></span>
+                </div>
+                <div class="stat-item">
+                    <span>红酒总量</span>
+                    <span>${totalRed.toFixed(1)} 瓶<br><span class="equivalent-count">${redBeer.toFixed(1)}瓶啤酒</span></span>
+                </div>
+                <div class="stat-item">
+                    <span><strong>今日总计</strong></span>
+                    <span class="total-count"><strong>${grandTotal.toFixed(1)} 瓶</strong><br><span class="equivalent-count">啤酒</span></span>
+                </div>
+            `;
+            
+            // 更新个人排名
+            updatePersonalRanking(memberTotals);
+        }
+        
+        // 更新个人排名
+        function updatePersonalRanking(memberTotals) {
+            memberTotals.sort((a, b) => b.beerTotal - a.beerTotal);
+            
+            const personalRanking = document.getElementById('personalRanking');
+            personalRanking.innerHTML = '';
+            
+            if (memberTotals.length === 0 || memberTotals.every(m => m.beerTotal === 0)) {
+                personalRanking.innerHTML = '<div class="empty-state"><i class="fas fa-glass-cheers"></i><p>今日暂无饮酒记录</p></div>';
+                return;
+            }
+            
+            memberTotals.forEach((member, index) => {
+                if (member.beerTotal === 0) return;
+                
+                const rankingItem = document.createElement('div');
+                rankingItem.className = 'stat-item';
+                
+                rankingItem.innerHTML = `
+                    <div class="stat-info">
+                        <div class="rank-number ${index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : 'rank-other'}">
+                            ${index + 1}
+                        </div>
+                        <div class="member-details">
+                            <div class="member-name-rank">${member.name}</div>
+                            <div class="member-wine-details">
+                                <span class="wine-badge wine-baijiu">白 ${member.baijiu.toFixed(1)}杯</span>
+                                <span class="wine-badge wine-beer">啤 ${member.beer.toFixed(1)}瓶</span>
+                                <span class="wine-badge wine-red">红 ${member.red.toFixed(1)}瓶</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="total-count">${member.beerTotal.toFixed(1)} 瓶</span>
+                `;
+                personalRanking.appendChild(rankingItem);
+            });
+        }
+        
+        // 计算月度排名
+        function calculateMonthlyRanking() {
+            const selectedMonth = monthSelect.value;
+            const monthData = {};
+            
+            // 初始化成员数据
+            members.forEach(member => {
+                monthData[member] = {
+                    baijiu: 0,
+                    beer: 0,
+                    red: 0,
+                    beerTotal: 0
+                };
+            });
+            
+            // 遍历所有日期，筛选出选定月份的数据
+            Object.entries(drinkData).forEach(([date, dateData]) => {
+                if (date.startsWith(`2026-${selectedMonth}`)) {
+                    Object.entries(dateData).forEach(([member, memberData]) => {
+                        const baijiu = parseFloat(memberData.baijiu) || 0;
+                        const beer = parseFloat(memberData.beer) || 0;
+                        const red = parseFloat(memberData.red) || 0;
+                        
+                        monthData[member].baijiu += baijiu;
+                        monthData[member].beer += beer;
+                        monthData[member].red += red;
+                        monthData[member].beerTotal += calculateBeer(baijiu, beer, red);
+                    });
+                }
+            });
+            
+            // 转换为数组并排序
+            const rankingArray = members.map(member => ({
+                name: member,
+                baijiu: monthData[member].baijiu,
+                beer: monthData[member].beer,
+                red: monthData[member].red,
+                beerTotal: monthData[member].beerTotal
+            })).sort((a, b) => b.beerTotal - a.beerTotal);
+            
+            return rankingArray;
+        }
+        
+        // 更新月度排名显示
+        function updateMonthlyRanking() {
+            const rankingArray = calculateMonthlyRanking();
+            const monthlyRanking = document.getElementById('monthlyRanking');
+            
+            if (rankingArray.length === 0 || rankingArray.every(m => m.beerTotal === 0)) {
+                monthlyRanking.innerHTML = '<div class="empty-state"><i class="fas fa-glass-cheers"></i><p>本月暂无饮酒记录</p></div>';
+                return;
+            }
+            
+            monthlyRanking.innerHTML = '';
+            
+            rankingArray.forEach((member, index) => {
+                if (member.beerTotal === 0) return;
+                
+                const rankingItem = document.createElement('div');
+                rankingItem.className = 'stat-item';
+                
+                rankingItem.innerHTML = `
+                    <div class="stat-info">
+                        <div class="rank-number ${index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : 'rank-other'}">
+                            ${index + 1}
+                        </div>
+                        <div class="member-details">
+                            <div class="member-name-rank">${member.name}</div>
+                            <div class="member-wine-details">
+                                <span class="wine-badge wine-baijiu">白 ${member.baijiu.toFixed(1)}杯</span>
+                                <span class="wine-badge wine-beer">啤 ${member.beer.toFixed(1)}瓶</span>
+                                <span class="wine-badge wine-red">红 ${member.red.toFixed(1)}瓶</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="total-count">${member.beerTotal.toFixed(1)} 瓶</span>
+                `;
+                monthlyRanking.appendChild(rankingItem);
+            });
+            
+            // 更新月度图表
+            updateMonthlyChart(rankingArray);
+        }
+        
+        // 更新月度图表
+        function updateMonthlyChart(rankingArray) {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            
+            // 销毁之前的图表
+            if (monthlyChart) {
+                monthlyChart.destroy();
+            }
+            
+            // 过滤掉总量为0的成员
+            const filteredData = rankingArray.filter(member => member.beerTotal > 0);
+            
+            if (filteredData.length === 0) {
+                document.getElementById('monthlyChart').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('monthlyChart').style.display = 'block';
+            
+            // 计算各类酒的啤酒
+            const baijiuData = filteredData.map(member => member.baijiu * 3);
+            const beerData = filteredData.map(member => member.beer);
+            const redData = filteredData.map(member => member.red * 6);
+            
+            monthlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: filteredData.map(member => member.name),
+                    datasets: [
+                        {
+                            label: '白酒换算',
+                            data: baijiuData,
+                            backgroundColor: 'rgba(255, 215, 0, 0.8)',
+                            borderColor: '#FFD700',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        },
+                        {
+                            label: '啤酒',
+                            data: beerData,
+                            backgroundColor: 'rgba(70, 130, 180, 0.8)',
+                            borderColor: '#4682B4',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        },
+                        {
+                            label: '红酒换算',
+                            data: redData,
+                            backgroundColor: 'rgba(139, 0, 0, 0.8)',
+                            borderColor: '#8B0000',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `2026年${parseInt(monthSelect.value)}月饮酒统计（啤酒）`,
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            },
+                            color: '#333'
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 13
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 13,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: '啤酒（瓶）',
+                                font: {
+                                    size: 13,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 计算年度排名
+        function calculateYearlyRanking() {
+            const yearData = {};
+            
+            // 初始化成员数据
+            members.forEach(member => {
+                yearData[member] = {
+                    baijiu: 0,
+                    beer: 0,
+                    red: 0,
+                    beerTotal: 0
+                };
+            });
+            
+            // 遍历所有日期，累加全年数据
+            Object.entries(drinkData).forEach(([date, dateData]) => {
+                if (date.startsWith('2026')) {
+                    Object.entries(dateData).forEach(([member, memberData]) => {
+                        const baijiu = parseFloat(memberData.baijiu) || 0;
+                        const beer = parseFloat(memberData.beer) || 0;
+                        const red = parseFloat(memberData.red) || 0;
+                        
+                        yearData[member].baijiu += baijiu;
+                        yearData[member].beer += beer;
+                        yearData[member].red += red;
+                        yearData[member].beerTotal += calculateBeer(baijiu, beer, red);
+                    });
+                }
+            });
+            
+            // 转换为数组并排序
+            const rankingArray = members.map(member => ({
+                name: member,
+                baijiu: yearData[member].baijiu,
+                beer: yearData[member].beer,
+                red: yearData[member].red,
+                beerTotal: yearData[member].beerTotal
+            })).sort((a, b) => b.beerTotal - a.beerTotal);
+            
+            return rankingArray;
+        }
+        
+        // 更新年度排名显示
+        function updateYearlyRanking() {
+            const rankingArray = calculateYearlyRanking();
+            const yearlyRanking = document.getElementById('yearlyRanking');
+            
+            if (rankingArray.length === 0 || rankingArray.every(m => m.beerTotal === 0)) {
+                yearlyRanking.innerHTML = '<div class="empty-state"><i class="fas fa-glass-cheers"></i><p>全年暂无饮酒记录</p></div>';
+                return;
+            }
+            
+            yearlyRanking.innerHTML = '';
+            
+            rankingArray.forEach((member, index) => {
+                if (member.beerTotal === 0) return;
+                
+                const rankingItem = document.createElement('div');
+                rankingItem.className = 'stat-item';
+                
+                // 根据排名添加奖杯图标
+                let trophyIcon = '';
+                if (index === 0) trophyIcon = '👑';
+                else if (index === 1) trophyIcon = '🥈';
+                else if (index === 2) trophyIcon = '🥉';
+                
+                rankingItem.innerHTML = `
+                    <div class="stat-info">
+                        <div class="rank-number ${index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : 'rank-other'}">
+                            ${index + 1}
+                        </div>
+                        <div class="member-details">
+                            <div class="member-name-rank">${trophyIcon} ${member.name} ${trophyIcon}</div>
+                            <div class="member-wine-details">
+                                <span class="wine-badge wine-baijiu">白 ${member.baijiu.toFixed(1)}杯</span>
+                                <span class="wine-badge wine-beer">啤 ${member.beer.toFixed(1)}瓶</span>
+                                <span class="wine-badge wine-red">红 ${member.red.toFixed(1)}瓶</span>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="total-count">${member.beerTotal.toFixed(1)} 瓶</span>
+                `;
+                yearlyRanking.appendChild(rankingItem);
+            });
+            
+            // 更新年度图表
+            updateYearlyChart(rankingArray);
+        }
+        
+        // 更新年度图表
+        function updateYearlyChart(rankingArray) {
+            const ctx = document.getElementById('yearlyChart').getContext('2d');
+            
+            // 销毁之前的图表
+            if (yearlyChart) {
+                yearlyChart.destroy();
+            }
+            
+            // 过滤掉总量为0的成员
+            const filteredData = rankingArray.filter(member => member.beerTotal > 0);
+            
+            if (filteredData.length === 0) {
+                document.getElementById('yearlyChart').style.display = 'none';
+                return;
+            }
+            
+            document.getElementById('yearlyChart').style.display = 'block';
+            
+            // 计算各类酒的啤酒
+            const baijiuData = filteredData.map(member => member.baijiu * 3);
+            const beerData = filteredData.map(member => member.beer);
+            const redData = filteredData.map(member => member.red * 6);
+            
+            yearlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: filteredData.map(member => member.name),
+                    datasets: [
+                        {
+                            label: '白酒换算',
+                            data: baijiuData,
+                            backgroundColor: 'rgba(255, 215, 0, 0.8)',
+                            borderColor: '#FFD700',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        },
+                        {
+                            label: '啤酒',
+                            data: beerData,
+                            backgroundColor: 'rgba(70, 130, 180, 0.8)',
+                            borderColor: '#4682B4',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        },
+                        {
+                            label: '红酒换算',
+                            data: redData,
+                            backgroundColor: 'rgba(139, 0, 0, 0.8)',
+                            borderColor: '#8B0000',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '2026年度饮酒统计（啤酒）',
+                            font: {
+                                size: 18,
+                                weight: 'bold'
+                            },
+                            color: '#333'
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                font: {
+                                    size: 13
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: '啤酒（瓶）',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 导出Excel文件（当日）
+        function exportToExcel() {
+            try {
+                // 准备数据
+                const wsData = [];
+                
+                // 标题行
+                const titleRow = ['酒蒙子协会饮酒统计（单位换算版）', '', '', '', '', ''];
+                wsData.push(titleRow);
+                
+                // 换算标准
+                const conversionRow = ['单位换算标准：1杯白酒=3瓶啤酒，1瓶红酒=6瓶啤酒，所有统计按啤酒计算', '', '', '', '', ''];
+                wsData.push(conversionRow);
+                
+                // 日期行
+                const dateRow = [`统计日期: ${datePicker.value}`, '', '', '', '', ''];
+                wsData.push(dateRow);
+                wsData.push([]); // 空行
+                
+                // 表头
+                const headerRow = ['成员', '白酒 (杯)', '啤酒 (瓶)', '红酒 (瓶)', '啤酒 (瓶)', '详细换算'];
+                wsData.push(headerRow);
+                
+                // 数据行
+                const dateData = getCurrentDateData();
+                members.forEach(member => {
+                    const memberData = dateData[member];
+                    const baijiu = parseFloat(memberData.baijiu) || 0;
+                    const beer = parseFloat(memberData.beer) || 0;
+                    const red = parseFloat(memberData.red) || 0;
+                    const beerTotal = calculateBeer(baijiu, beer, red);
+                    const conversionDetail = `${baijiu}杯×3 + ${beer}瓶×1 + ${red}瓶×6`;
+                    
+                    const row = [
+                        member,
+                        baijiu,
+                        beer,
+                        red,
+                        beerTotal,
+                        conversionDetail
+                    ];
+                    wsData.push(row);
+                });
+                
+                // 空行
+                wsData.push([]);
+                
+                // 统计行
+                let totalBaijiu = 0, totalBeer = 0, totalRed = 0;
+                members.forEach(member => {
+                    const memberData = dateData[member];
+                    totalBaijiu += parseFloat(memberData.baijiu) || 0;
+                    totalBeer += parseFloat(memberData.beer) || 0;
+                    totalRed += parseFloat(memberData.red) || 0;
+                });
+                
+                const totalBeerTotal = calculateBeer(totalBaijiu, totalBeer, totalRed);
+                const totalRow = ['总计', totalBaijiu, totalBeer, totalRed, totalBeerTotal, ''];
+                wsData.push(totalRow);
+                
+                // 创建 worksheet
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                
+                // 设置列宽
+                const wscols = [
+                    {wch: 10}, // 成员列
+                    {wch: 12}, // 白酒列
+                    {wch: 12}, // 啤酒列
+                    {wch: 12}, // 红酒列
+                    {wch: 15}, // 啤酒列
+                    {wch: 25}  // 详细换算列
+                ];
+                ws['!cols'] = wscols;
+                
+                // 创建 workbook
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "当日统计");
+                
+                // 生成文件名
+                const fileName = `酒蒙子协会_${datePicker.value}_饮酒统计_单位换算版.xlsx`;
+                
+                // 导出文件
+                XLSX.writeFile(wb, fileName);
+                
+                showSaveStatus('Excel文件导出成功！', 'success');
+            } catch (e) {
+                console.error('导出Excel时出错:', e);
+                showSaveStatus('导出Excel时出错！', 'error');
+            }
+        }
+        
+        // 导出当月数据
+        function exportCurrentMonthToExcel() {
+            try {
+                const currentDate = datePicker.value;
+                const currentMonth = currentDate.substring(5, 7); // 获取月份
+                const monthName = months.find(m => m.id === currentMonth)?.name || currentMonth + '月';
+                
+                // 计算当月数据
+                const monthData = {};
+                
+                // 初始化成员数据
+                members.forEach(member => {
+                    monthData[member] = {
+                        baijiu: 0,
+                        beer: 0,
+                        red: 0,
+                        beerTotal: 0
+                    };
+                });
+                
+                // 遍历所有日期，筛选出当月的数据
+                Object.entries(drinkData).forEach(([date, dateData]) => {
+                    if (date.startsWith(`2026-${currentMonth}`)) {
+                        Object.entries(dateData).forEach(([member, memberData]) => {
+                            const baijiu = parseFloat(memberData.baijiu) || 0;
+                            const beer = parseFloat(memberData.beer) || 0;
+                            const red = parseFloat(memberData.red) || 0;
+                            
+                            monthData[member].baijiu += baijiu;
+                            monthData[member].beer += beer;
+                            monthData[member].red += red;
+                            monthData[member].beerTotal += calculateBeer(baijiu, beer, red);
+                        });
+                    }
+                });
+                
+                // 转换为数组并排序
+                const rankingArray = members.map(member => ({
+                    name: member,
+                    baijiu: monthData[member].baijiu,
+                    beer: monthData[member].beer,
+                    red: monthData[member].red,
+                    beerTotal: monthData[member].beerTotal
+                })).sort((a, b) => b.beerTotal - a.beerTotal);
+                
+                // 准备数据
+                const wsData = [];
+                
+                // 标题行
+                const titleRow = ['酒蒙子协会月度饮酒统计（单位换算版）', '', '', '', '', ''];
+                wsData.push(titleRow);
+                
+                // 换算标准
+                const conversionRow = ['单位换算标准：1杯白酒=3瓶啤酒，1瓶红酒=6瓶啤酒，所有统计按啤酒计算', '', '', '', '', ''];
+                wsData.push(conversionRow);
+                
+                // 日期行
+                const dateRow = [`统计月份: 2026年${monthName}`, '', '', '', '', ''];
+                wsData.push(dateRow);
+                wsData.push([]); // 空行
+                
+                // 表头
+                const headerRow = ['排名', '成员', '白酒 (杯)', '啤酒 (瓶)', '红酒 (瓶)', '啤酒 (瓶)'];
+                wsData.push(headerRow);
+                
+                // 数据行
+                rankingArray.forEach((member, index) => {
+                    const row = [
+                        index + 1,
+                        member.name,
+                        member.baijiu,
+                        member.beer,
+                        member.red,
+                        member.beerTotal
+                    ];
+                    wsData.push(row);
+                });
+                
+                // 空行
+                wsData.push([]);
+                
+                // 统计行
+                let totalBaijiu = 0, totalBeer = 0, totalRed = 0, grandTotal = 0;
+                rankingArray.forEach(member => {
+                    totalBaijiu += member.baijiu;
+                    totalBeer += member.beer;
+                    totalRed += member.red;
+                    grandTotal += member.beerTotal;
+                });
+                
+                const totalRow = ['总计', '', totalBaijiu, totalBeer, totalRed, grandTotal];
+                wsData.push(totalRow);
+                
+                // 创建 worksheet
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                
+                // 设置列宽
+                const wscols = [
+                    {wch: 8},  // 排名列
+                    {wch: 10}, // 成员列
+                    {wch: 12}, // 白酒列
+                    {wch: 12}, // 啤酒列
+                    {wch: 12}, // 红酒列
+                    {wch: 15}  // 啤酒列
+                ];
+                ws['!cols'] = wscols;
+                
+                // 创建 workbook
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "月度统计");
+                
+                // 生成文件名
+                const fileName = `酒蒙子协会_2026年${monthName}_饮酒统计_单位换算版.xlsx`;
+                
+                // 导出文件
+                XLSX.writeFile(wb, fileName);
+                
+                showSaveStatus('当月Excel文件导出成功！', 'success');
+            } catch (e) {
+                console.error('导出当月Excel时出错:', e);
+                showSaveStatus('导出当月Excel时出错！', 'error');
+            }
+        }
+        
+        // 导出月度Excel文件
+        function exportMonthToExcel() {
+            try {
+                const selectedMonth = monthSelect.value;
+                const monthName = months.find(m => m.id === selectedMonth).name;
+                const rankingArray = calculateMonthlyRanking();
+                
+                // 准备数据
+                const wsData = [];
+                
+                // 标题行
+                const titleRow = ['酒蒙子协会月度饮酒统计（单位换算版）', '', '', '', '', ''];
+                wsData.push(titleRow);
+                
+                // 换算标准
+                const conversionRow = ['单位换算标准：1杯白酒=3瓶啤酒，1瓶红酒=6瓶啤酒，所有统计按啤酒计算', '', '', '', '', ''];
+                wsData.push(conversionRow);
+                
+                // 日期行
+                const dateRow = [`统计月份: 2026年${monthName}`, '', '', '', '', ''];
+                wsData.push(dateRow);
+                wsData.push([]); // 空行
+                
+                // 表头
+                const headerRow = ['排名', '成员', '白酒 (杯)', '啤酒 (瓶)', '红酒 (瓶)', '啤酒 (瓶)'];
+                wsData.push(headerRow);
+                
+                // 数据行
+                rankingArray.forEach((member, index) => {
+                    const row = [
+                        index + 1,
+                        member.name,
+                        member.baijiu,
+                        member.beer,
+                        member.red,
+                        member.beerTotal
+                    ];
+                    wsData.push(row);
+                });
+                
+                // 空行
+                wsData.push([]);
+                
+                // 统计行
+                let totalBaijiu = 0, totalBeer = 0, totalRed = 0, grandTotal = 0;
+                rankingArray.forEach(member => {
+                    totalBaijiu += member.baijiu;
+                    totalBeer += member.beer;
+                    totalRed += member.red;
+                    grandTotal += member.beerTotal;
+                });
+                
+                const totalRow = ['总计', '', totalBaijiu, totalBeer, totalRed, grandTotal];
+                wsData.push(totalRow);
+                
+                // 创建 worksheet
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                
+                // 设置列宽
+                const wscols = [
+                    {wch: 8},  // 排名列
+                    {wch: 10}, // 成员列
+                    {wch: 12}, // 白酒列
+                    {wch: 12}, // 啤酒列
+                    {wch: 12}, // 红酒列
+                    {wch: 15}  // 啤酒列
+                ];
+                ws['!cols'] = wscols;
+                
+                // 创建 workbook
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "月度统计");
+                
+                // 生成文件名
+                const fileName = `酒蒙子协会_2026年${monthName}_饮酒统计_单位换算版.xlsx`;
+                
+                // 导出文件
+                XLSX.writeFile(wb, fileName);
+                
+                showSaveStatus('月度Excel文件导出成功！', 'success');
+            } catch (e) {
+                console.error('导出月度Excel时出错:', e);
+                showSaveStatus('导出月度Excel时出错！', 'error');
+            }
+        }
+        
+        // 导出年度Excel文件
+        function exportYearToExcel() {
+            try {
+                const selectedYear = yearSelect.value;
+                const rankingArray = calculateYearlyRanking();
+                
+                // 准备数据
+                const wsData = [];
+                
+                // 标题行
+                const titleRow = ['酒蒙子协会年度饮酒统计（单位换算版）', '', '', '', '', ''];
+                wsData.push(titleRow);
+                
+                // 换算标准
+                const conversionRow = ['单位换算标准：1杯白酒=3瓶啤酒，1瓶红酒=6瓶啤酒，所有统计按啤酒计算', '', '', '', '', ''];
+                wsData.push(conversionRow);
+                
+                // 日期行
+                const dateRow = [`统计年份: ${selectedYear}年`, '', '', '', '', ''];
+                wsData.push(dateRow);
+                wsData.push([]); // 空行
+                
+                // 表头
+                const headerRow = ['年度排名', '成员', '白酒 (杯)', '啤酒 (瓶)', '红酒 (瓶)', '啤酒 (瓶)'];
+                wsData.push(headerRow);
+                
+                // 数据行
+                rankingArray.forEach((member, index) => {
+                    const row = [
+                        index + 1,
+                        member.name,
+                        member.baijiu,
+                        member.beer,
+                        member.red,
+                        member.beerTotal
+                    ];
+                    wsData.push(row);
+                });
+                
+                // 空行
+                wsData.push([]);
+                
+                // 统计行
+                let totalBaijiu = 0, totalBeer = 0, totalRed = 0, grandTotal = 0;
+                rankingArray.forEach(member => {
+                    totalBaijiu += member.baijiu;
+                    totalBeer += member.beer;
+                    totalRed += member.red;
+                    grandTotal += member.beerTotal;
+                });
+                
+                const totalRow = ['年度总计', '', totalBaijiu, totalBeer, totalRed, grandTotal];
+                wsData.push(totalRow);
+                
+                // 创建 worksheet
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                
+                // 设置列宽
+                const wscols = [
+                    {wch: 10}, // 排名列
+                    {wch: 10}, // 成员列
+                    {wch: 12}, // 白酒列
+                    {wch: 12}, // 啤酒列
+                    {wch: 12}, // 红酒列
+                    {wch: 15}  // 啤酒列
+                ];
+                ws['!cols'] = wscols;
+                
+                // 创建 workbook
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "年度统计");
+                
+                // 生成文件名
+                const fileName = `酒蒙子协会_${selectedYear}年度饮酒统计_单位换算版.xlsx`;
+                
+                // 导出文件
+                XLSX.writeFile(wb, fileName);
+                
+                showSaveStatus('年度Excel文件导出成功！', 'success');
+            } catch (e) {
+                console.error('导出年度Excel时出错:', e);
+                showSaveStatus('导出年度Excel时出错！', 'error');
+            }
+        }
+        
+        // 导出全年所有数据
+        function exportAllData() {
+            try {
+                // 创建 workbook
+                const wb = XLSX.utils.book_new();
+                
+                // 1. 添加汇总表
+                const summaryData = [];
+                summaryData.push(['酒蒙子协会2026年度饮酒汇总（单位换算版）']);
+                summaryData.push(['单位换算标准：1杯白酒=3瓶啤酒，1瓶红酒=6瓶啤酒，所有统计按啤酒计算']);
+                summaryData.push(['统计日期：', new Date().toLocaleDateString('zh-CN')]);
+                summaryData.push([]);
+                summaryData.push(['成员', '白酒总量 (杯)', '啤酒总量 (瓶)', '红酒总量 (瓶)', '啤酒 (瓶)', '年度排名']);
+                
+                const yearlyRanking = calculateYearlyRanking();
+                yearlyRanking.forEach((member, index) => {
+                    summaryData.push([member.name, member.baijiu, member.beer, member.red, member.beerTotal, index + 1]);
+                });
+                
+                // 总计行
+                let totalBaijiu = 0, totalBeer = 0, totalRed = 0, grandTotal = 0;
+                yearlyRanking.forEach(member => {
+                    totalBaijiu += member.baijiu;
+                    totalBeer += member.beer;
+                    totalRed += member.red;
+                    grandTotal += member.beerTotal;
+                });
+                summaryData.push([]);
+                summaryData.push(['年度总计', totalBaijiu, totalBeer, totalRed, grandTotal, '']);
+                
+                const summaryWs = XLSX.utils.aoa_to_sheet(summaryData);
+                XLSX.utils.book_append_sheet(wb, summaryWs, "年度汇总");
+                
+                // 2. 添加每月数据表
+                months.forEach(month => {
+                    const monthData = [];
+                    monthData.push([`2026年${month.name}饮酒统计（单位换算版）`]);
+                    monthData.push(['单位换算标准：1杯白酒=3瓶啤酒，1瓶红酒=6瓶啤酒，所有统计按啤酒计算']);
+                    monthData.push([]);
+                    monthData.push(['成员', '白酒 (杯)', '啤酒 (瓶)', '红酒 (瓶)', '啤酒 (瓶)', '月度排名']);
+                    
+                    // 计算月度数据
+                    const monthRanking = members.map(member => {
+                        let baijiu = 0, beer = 0, red = 0;
+                        
+                        Object.entries(drinkData).forEach(([date, dateData]) => {
+                            if (date.startsWith(`2026-${month.id}`)) {
+                                baijiu += parseFloat(dateData[member]?.baijiu) || 0;
+                                beer += parseFloat(dateData[member]?.beer) || 0;
+                                red += parseFloat(dateData[member]?.red) || 0;
+                            }
+                        });
+                        
+                        const beerTotal = calculateBeer(baijiu, beer, red);
+                        return { name: member, baijiu, beer, red, beerTotal };
+                    }).sort((a, b) => b.beerTotal - a.beerTotal);
+                    
+                    monthRanking.forEach((member, index) => {
+                        monthData.push([member.name, member.baijiu, member.beer, member.red, member.beerTotal, index + 1]);
+                    });
+                    
+                    const monthWs = XLSX.utils.aoa_to_sheet(monthData);
+                    XLSX.utils.book_append_sheet(wb, monthWs, month.name);
+                });
+                
+                // 3. 添加每日详细数据表
+                const dailyData = [];
+                dailyData.push(['酒蒙子协会2026每日详细记录（单位换算版）']);
+                dailyData.push(['单位换算标准：1杯白酒=3瓶啤酒，1瓶红酒=6瓶啤酒，所有统计按啤酒计算']);
+                dailyData.push([]);
+                dailyData.push(['日期', '成员', '白酒 (杯)', '啤酒 (瓶)', '红酒 (瓶)', '啤酒 (瓶)']);
+                
+                // 按日期排序
+                const sortedDates = Object.keys(drinkData).sort();
+                
+                sortedDates.forEach(date => {
+                    const dateData = drinkData[date];
+                    members.forEach(member => {
+                        const memberData = dateData[member];
+                        const baijiu = parseFloat(memberData.baijiu) || 0;
+                        const beer = parseFloat(memberData.beer) || 0;
+                        const red = parseFloat(memberData.red) || 0;
+                        const beerTotal = calculateBeer(baijiu, beer, red);
+                        
+                        if (beerTotal > 0) {
+                            dailyData.push([
+                                date,
+                                member,
+                                baijiu,
+                                beer,
+                                red,
+                                beerTotal
+                            ]);
+                        }
+                    });
+                });
+                
+                const dailyWs = XLSX.utils.aoa_to_sheet(dailyData);
+                XLSX.utils.book_append_sheet(wb, dailyWs, "每日记录");
+                
+                // 生成文件名
+                const fileName = `酒蒙子协会_2026全年饮酒数据_单位换算版.xlsx`;
+                
+                // 导出文件
+                XLSX.writeFile(wb, fileName);
+                
+                showSaveStatus('全年数据Excel文件导出成功！', 'success');
+            } catch (e) {
+                console.error('导出全年数据时出错:', e);
+                showSaveStatus('导出全年数据时出错！', 'error');
+            }
+        }
+        
+        // 清空当前日期数据
+        function clearCurrentDate() {
+            if (confirm(`确定要清空 ${datePicker.value} 的所有数据吗？`)) {
+                const date = datePicker.value;
+                if (drinkData[date]) {
+                    // 重置为0
+                    members.forEach(member => {
+                        drinkData[date][member] = {
+                            baijiu: 0,
+                            beer: 0,
+                            red: 0
+                        };
+                    });
+                    updateTable();
+                    saveData();
+                    showSaveStatus('当日数据已清空！', 'success');
+                }
+            }
+        }
+        
+        // 标签页切换功能
+        function initTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // 更新活动标签
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 显示对应内容
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${tabId}-tab`) {
+                            content.classList.add('active');
+                            
+                            // 当切换到月排名或年排名时，更新数据
+                            if (tabId === 'monthly') {
+                                updateMonthlyRanking();
+                            } else if (tabId === 'yearly') {
+                                updateYearlyRanking();
+                            }
+                        }
+                    });
+                });
+            });
+        }
+        
+        // 事件监听
+        datePicker.addEventListener('change', updateTable);
+        saveBtn.addEventListener('click', saveData);
+        exportBtn.addEventListener('click', exportToExcel);
+        exportCurrentMonthBtn.addEventListener('click', exportCurrentMonthToExcel);
+        clearBtn.addEventListener('click', clearCurrentDate);
+        exportAllBtn.addEventListener('click', exportAllData);
+        exportMonthBtn.addEventListener('click', exportMonthToExcel);
+        exportYearBtn.addEventListener('click', exportYearToExcel);
+        monthSelect.addEventListener('change', updateMonthlyRanking);
+        
+        // 页面加载时初始化
+        window.addEventListener('load', function() {
+            loadData();
+            updateTable();
+            initTabs();
+            // 设置当前月份为选择的月份
+            const currentMonth = (new Date().getMonth() + 1).toString().padStart(2, '0');
+            monthSelect.value = currentMonth;
+            
+            showSaveStatus('数据已从本地存储加载！', 'success');
+        });
+    </script>
+</body>
+</html>
